@@ -1,0 +1,285 @@
+openapi: 3.0.3
+info:
+  title: PrivGraph API
+  version: 0.1.0
+  description: |
+    Privacy-preserving backend for vector + graph user data.
+    All authenticated endpoints require a Bearer JWT. In dev, mint one via
+    POST /auth/dev-token; in production, point your client at Keycloak / ORY.
+
+servers:
+  - url: http://localhost:8080
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Profile:
+      type: object
+      properties:
+        age: { type: integer }
+        profession: { type: string }
+        location: { type: string }
+    Health:
+      type: object
+      properties:
+        bp: { type: integer }
+        conditions:
+          type: array
+          items: { type: string }
+    Portfolio:
+      type: object
+      properties:
+        net_worth: { type: number }
+        risk: { type: integer }
+    User:
+      type: object
+      required: [user_id]
+      properties:
+        user_id: { type: string }
+        profile: { $ref: '#/components/schemas/Profile' }
+        health: { $ref: '#/components/schemas/Health' }
+        portfolio: { $ref: '#/components/schemas/Portfolio' }
+    ConsentSet:
+      type: object
+      additionalProperties:
+        type: object
+        additionalProperties: { type: boolean }
+      example:
+        family: { view_profile: true, view_health: true }
+        employer: { view_profile: true, view_health: false }
+        "user:bob456": { view_profile: true }
+    Error:
+      type: object
+      properties:
+        error: { type: string }
+
+security:
+  - bearerAuth: []
+
+paths:
+  /healthz:
+    get:
+      summary: Liveness probe
+      security: []
+      responses:
+        '200': { description: ok }
+
+  /auth/dev-token:
+    post:
+      summary: Issue a dev JWT (REMOVE IN PRODUCTION)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [user_id]
+              properties:
+                user_id: { type: string }
+                roles:
+                  type: array
+                  items: { type: string }
+      responses:
+        '200':
+          description: token issued
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token: { type: string }
+                  user_id: { type: string }
+                  roles:
+                    type: array
+                    items: { type: string }
+
+  /users:
+    post:
+      summary: Create user (embeds payload, stores vector + graph node, encrypts sensitive fields)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/User' }
+      responses:
+        '201': { description: created }
+        '400': { description: bad request, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+
+  /users/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string }
+    get:
+      summary: Read user (consent-checked; returns only allowed fields)
+      parameters:
+        - in: query
+          name: fields
+          schema: { type: string, example: "profile,health" }
+      responses:
+        '200': { description: ok }
+        '403': { description: no fields permitted }
+        '404': { description: not found }
+    delete:
+      summary: Delete own user (right to erasure)
+      responses:
+        '204': { description: deleted }
+        '403': { description: not owner }
+
+  /users/{id}/consents:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string }
+    get:
+      summary: Read own consent set
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user_id: { type: string }
+                  consents: { $ref: '#/components/schemas/ConsentSet' }
+    put:
+      summary: Replace own consent set
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ConsentSet' }
+      responses:
+        '200': { description: updated }
+
+  /users/{id}/friends:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string }
+    post:
+      summary: Add a friend (bidirectional FRIEND_OF edge)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [target_id]
+              properties:
+                target_id: { type: string }
+      responses:
+        '201': { description: created }
+    get:
+      summary: List friends
+      responses:
+        '200': { description: ok }
+
+  /users/{id}/friends/{targetID}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string }
+      - in: path
+        name: targetID
+        required: true
+        schema: { type: string }
+    delete:
+      summary: Remove a friend edge
+      responses:
+        '204': { description: deleted }
+
+  /share:
+    post:
+      summary: Grant a specific user view access to listed fields
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [target, fields]
+              properties:
+                target: { type: string }
+                fields:
+                  type: array
+                  items: { type: string, enum: [profile, health, portfolio] }
+      responses:
+        '200': { description: granted }
+
+  /users/{id}/vector-search:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string }
+      - in: query
+        name: profession
+        schema: { type: string }
+      - in: query
+        name: k
+        schema: { type: integer, default: 5 }
+    get:
+      summary: Vector similarity search, filtered by metadata + consent
+      responses:
+        '200': { description: ok }
+
+  /chats:
+    post:
+      summary: Create a chat room (server returns IDs only; MLS handshake is client-side)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [participants]
+              properties:
+                participants:
+                  type: array
+                  items: { type: string }
+      responses:
+        '201': { description: created }
+
+  /chats/relay:
+    post:
+      summary: Relay encrypted message (server only carries ciphertext)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [room_id, ciphertext]
+              properties:
+                room_id: { type: string }
+                ciphertext: { type: string }
+      responses:
+        '202': { description: queued }
+
+  /proximity/optin:
+    put:
+      summary: Set proximity opt-in policy (matching is on-device, P2P)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                discoverable: { type: boolean }
+                filters:
+                  type: object
+                  additionalProperties: { type: string }
+      responses:
+        '200': { description: ok }

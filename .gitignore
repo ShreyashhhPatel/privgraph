@@ -1,0 +1,17 @@
+.DS_Store
+*.swp
+*.swo
+.env
+.env.local
+.idea/
+.vscode/
+*.log
+bin/
+dist/
+tmp/
+coverage.out
+*.test
+vendor/
+
+# Separate repo, do not vendor in
+software-lifecycle-guide/

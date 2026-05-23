@@ -1,0 +1,520 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#0e1117;--bg2:#161b25;--bg3:#1c2333;--bg4:#232d3f;
+    --border:#2a3548;--border2:#3a4a62;
+    --text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;
+    --accent:#3b82f6;--accent2:#1d4ed8;--accent-dim:#1e3a5f;
+    --teal:#14b8a6;--teal-dim:#0f3d38;
+    --amber:#f59e0b;--amber-dim:#3d2a06;
+    --red:#ef4444;--red-dim:#3d1515;
+    --green:#22c55e;--green-dim:#0f2d1a;
+    --purple:#a78bfa;--purple-dim:#2d1f5e;
+    --mono:'IBM Plex Mono',monospace;
+    --sans:'IBM Plex Sans',sans-serif;
+    --r:6px;--r2:10px;
+  }
+  body{font-family:var(--sans);background:var(--bg);color:var(--text);font-size:13px;line-height:1.5}
+  .shell{display:grid;grid-template-columns:220px 1fr;grid-template-rows:48px 1fr;height:620px;background:var(--bg)}
+  .topbar{grid-column:1/-1;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px;gap:12px;z-index:10}
+  .logo{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:500;color:var(--accent);letter-spacing:.5px;width:204px;padding-right:16px;border-right:1px solid var(--border)}
+  .logo-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+  .breadcrumb{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text3);font-family:var(--mono);flex:1}
+  .breadcrumb span{color:var(--text2)}
+  .topbar-right{display:flex;align-items:center;gap:10px;margin-left:auto}
+  .pill{font-size:10px;font-family:var(--mono);padding:3px 8px;border-radius:20px;border:1px solid}
+  .pill.green{color:var(--green);border-color:var(--green);background:var(--green-dim)}
+  .pill.amber{color:var(--amber);border-color:var(--amber);background:var(--amber-dim)}
+  .avatar{width:28px;height:28px;border-radius:50%;background:var(--accent-dim);border:1px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;color:var(--accent)}
+  .sidebar{background:var(--bg2);border-right:1px solid var(--border);padding:12px 0;overflow-y:auto}
+  .nav-section{padding:0 8px;margin-bottom:4px}
+  .nav-label{font-size:9px;font-family:var(--mono);letter-spacing:1.5px;color:var(--text3);padding:8px 8px 4px;text-transform:uppercase}
+  .nav-item{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:var(--r);cursor:pointer;color:var(--text2);font-size:12px;transition:all .15s;margin-bottom:1px;user-select:none}
+  .nav-item:hover{background:var(--bg3);color:var(--text)}
+  .nav-item.active{background:var(--accent-dim);color:var(--accent);border:1px solid var(--accent-dim)}
+  .nav-item .ti{font-size:15px;width:18px;text-align:center}
+  .nav-badge{margin-left:auto;font-size:9px;font-family:var(--mono);padding:2px 6px;border-radius:10px;background:var(--bg4);color:var(--text3)}
+  .nav-item.active .nav-badge{background:var(--accent-dim);color:var(--accent)}
+  .content{overflow-y:auto;background:var(--bg);padding:16px}
+  .view{display:none}
+  .view.active{display:block}
+  .page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px}
+  .page-title{font-size:16px;font-weight:500;color:var(--text)}
+  .page-sub{font-size:11px;color:var(--text3);font-family:var(--mono);margin-top:2px}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:var(--r);font-size:12px;cursor:pointer;border:none;font-family:var(--sans);transition:all .15s}
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-primary:hover{background:var(--accent2)}
+  .btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border2)}
+  .btn-ghost:hover{background:var(--bg3);color:var(--text)}
+  .metrics-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+  .metric-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:12px 14px}
+  .metric-label{font-size:10px;font-family:var(--mono);color:var(--text3);letter-spacing:.5px;margin-bottom:6px}
+  .metric-val{font-size:22px;font-weight:300;font-family:var(--mono)}
+  .metric-val.accent{color:var(--accent)}
+  .metric-val.teal{color:var(--teal)}
+  .metric-val.amber{color:var(--amber)}
+  .metric-val.purple{color:var(--purple)}
+  .metric-delta{font-size:10px;font-family:var(--mono);margin-top:3px}
+  .metric-delta.up{color:var(--green)}
+  .metric-delta.down{color:var(--red)}
+  .card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden;margin-bottom:12px}
+  .card-header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--border);background:var(--bg3)}
+  .card-title{font-size:12px;font-weight:500;font-family:var(--mono);color:var(--text2);letter-spacing:.3px}
+  .card-body{padding:14px}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  table{width:100%;border-collapse:collapse}
+  th{font-size:10px;font-family:var(--mono);color:var(--text3);text-align:left;padding:6px 10px;border-bottom:1px solid var(--border);letter-spacing:.5px;text-transform:uppercase}
+  td{padding:8px 10px;font-size:12px;border-bottom:1px solid var(--border);color:var(--text2)}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:var(--bg3);color:var(--text)}
+  .badge{font-size:10px;font-family:var(--mono);padding:2px 8px;border-radius:20px;border:1px solid;display:inline-block}
+  .badge.green{color:var(--green);border-color:var(--green);background:var(--green-dim)}
+  .badge.red{color:var(--red);border-color:var(--red);background:var(--red-dim)}
+  .badge.amber{color:var(--amber);border-color:var(--amber);background:var(--amber-dim)}
+  .badge.blue{color:var(--accent);border-color:var(--accent);background:var(--accent-dim)}
+  .badge.purple{color:var(--purple);border-color:var(--purple);background:var(--purple-dim)}
+  .badge.teal{color:var(--teal);border-color:var(--teal);background:var(--teal-dim)}
+  .code-block{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:10px 12px;font-family:var(--mono);font-size:11px;color:var(--text2);overflow-x:auto}
+  .code-block .kw{color:var(--accent)}
+  .code-block .str{color:var(--teal)}
+  .code-block .fn{color:var(--amber)}
+  .code-block .cm{color:var(--text3)}
+  .field-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px}
+  .field-row:last-child{border-bottom:none}
+  .field-key{font-family:var(--mono);color:var(--text3);font-size:11px}
+  .field-val{color:var(--text);text-align:right}
+  .consent-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+  .consent-row:last-child{border-bottom:none}
+  .consent-icon{width:32px;height:32px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+  .consent-label{flex:1;font-size:12px;color:var(--text)}
+  .consent-sub{font-size:10px;font-family:var(--mono);color:var(--text3);margin-top:1px}
+  .toggle{width:34px;height:18px;border-radius:20px;border:none;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0}
+  .toggle.on{background:var(--accent)}
+  .toggle.off{background:var(--border2)}
+  .toggle::after{content:'';position:absolute;top:3px;width:12px;height:12px;border-radius:50%;background:#fff;transition:left .2s}
+  .toggle.on::after{left:18px}
+  .toggle.off::after{left:3px}
+  .log-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-family:var(--mono);font-size:11px}
+  .log-row:last-child{border-bottom:none}
+  .log-time{color:var(--text3);width:75px;flex-shrink:0}
+  .log-action{color:var(--text);flex:1}
+  .log-user{color:var(--text3);width:70px;flex-shrink:0;text-align:right}
+  .vector-bar{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .vector-bar-label{font-family:var(--mono);font-size:10px;color:var(--text3);width:80px;flex-shrink:0}
+  .vector-bar-track{flex:1;height:6px;background:var(--bg4);border-radius:3px;overflow:hidden}
+  .vector-bar-fill{height:100%;border-radius:3px;background:var(--accent);transition:width .3s}
+  .vector-score{font-family:var(--mono);font-size:10px;color:var(--text2);width:36px;text-align:right}
+  .node-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:11px;font-family:var(--mono);border:1px solid;margin:3px}
+  .status-bar{display:flex;gap:16px;padding:8px 0;border-top:1px solid var(--border);margin-top:12px}
+  .status-item{display:flex;align-items:center;gap:5px;font-size:10px;font-family:var(--mono);color:var(--text3)}
+  .dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+  .dot.green{background:var(--green)}
+  .dot.amber{background:var(--amber)}
+  .dot.red{background:var(--red)}
+</style>
+
+<h2 class="sr-only">Privacy-Preserving Go Backend — Application Layout System with five navigation views: Dashboard, Users, Graph, Consent, and Audit Log.</h2>
+
+<div class="shell">
+  <div class="topbar">
+    <div class="logo">
+      <div class="logo-dot"></div>
+      PRIVGRAPH / v0.4.1
+    </div>
+    <div class="breadcrumb">
+      <span id="crumb-root">dashboard</span>
+      <i class="ti ti-chevron-right" style="font-size:11px" aria-hidden="true"></i>
+      <span id="crumb-leaf" style="color:var(--text)">overview</span>
+    </div>
+    <div class="topbar-right">
+      <span class="pill green"><i class="ti ti-activity" aria-hidden="true"></i> OPA healthy</span>
+      <span class="pill amber"><i class="ti ti-database" aria-hidden="true"></i> Milvus 3/3</span>
+      <span class="pill green"><i class="ti ti-lock" aria-hidden="true"></i> Vault sealed</span>
+      <div class="avatar">SP</div>
+    </div>
+  </div>
+
+  <div class="sidebar">
+    <div class="nav-section">
+      <div class="nav-label">core</div>
+      <div class="nav-item active" data-view="dashboard" data-crumb="overview">
+        <i class="ti ti-layout-dashboard" aria-hidden="true"></i> Dashboard
+      </div>
+      <div class="nav-item" data-view="users" data-crumb="users / embeddings">
+        <i class="ti ti-users" aria-hidden="true"></i> Users
+        <span class="nav-badge">2.4k</span>
+      </div>
+      <div class="nav-item" data-view="graph" data-crumb="graph / connections">
+        <i class="ti ti-topology-star-3" aria-hidden="true"></i> Graph
+        <span class="nav-badge">Neo4j</span>
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">security</div>
+      <div class="nav-item" data-view="consent" data-crumb="consent / access">
+        <i class="ti ti-shield-check" aria-hidden="true"></i> Consent
+      </div>
+      <div class="nav-item" data-view="audit" data-crumb="audit / logs">
+        <i class="ti ti-list-details" aria-hidden="true"></i> Audit Log
+        <span class="nav-badge">Live</span>
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">config</div>
+      <div class="nav-item" data-view="dashboard" data-crumb="keys / vault">
+        <i class="ti ti-key" aria-hidden="true"></i> Vault / KMS
+      </div>
+      <div class="nav-item" data-view="dashboard" data-crumb="deploy / k8s">
+        <i class="ti ti-brand-docker" aria-hidden="true"></i> Kubernetes
+      </div>
+    </div>
+    <div style="padding:12px 16px;margin-top:auto">
+      <div class="status-bar" style="border-top:1px solid var(--border);padding-top:12px;flex-direction:column;gap:5px;margin-top:0">
+        <div class="status-item"><div class="dot green"></div>API Gateway online</div>
+        <div class="status-item"><div class="dot green"></div>Keycloak OIDC active</div>
+        <div class="status-item"><div class="dot amber"></div>BLE service standby</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="view active" id="view-dashboard">
+      <div class="page-header">
+        <div>
+          <div class="page-title">System Overview</div>
+          <div class="page-sub">privgraph · go 1.22 · chi v5 · last sync 2m ago</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-ghost"><i class="ti ti-refresh" aria-hidden="true"></i> Sync</button>
+          <button class="btn btn-primary"><i class="ti ti-plus" aria-hidden="true"></i> New User</button>
+        </div>
+      </div>
+      <div class="metrics-row">
+        <div class="metric-card">
+          <div class="metric-label">TOTAL USERS</div>
+          <div class="metric-val accent">2,417</div>
+          <div class="metric-delta up">↑ 3.2% this week</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">EMBEDDINGS (512-d)</div>
+          <div class="metric-val teal">2.1M</div>
+          <div class="metric-delta up">↑ Milvus cluster</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">GRAPH EDGES</div>
+          <div class="metric-val amber">18,340</div>
+          <div class="metric-delta up">↑ 142 new today</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">CONSENT EVENTS</div>
+          <div class="metric-val purple">994</div>
+          <div class="metric-delta down">↓ 2 revoked</div>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">ACTIVE ROUTES  /  CHI ROUTER</span>
+            <span class="badge blue">REST</span>
+          </div>
+          <div class="card-body">
+            <table>
+              <thead><tr><th>method</th><th>path</th><th>middleware</th></tr></thead>
+              <tbody>
+                <tr><td><span class="badge green">POST</span></td><td>/users</td><td>Auth · Consent</td></tr>
+                <tr><td><span class="badge blue">GET</span></td><td>/users/{id}</td><td>Auth · ABAC</td></tr>
+                <tr><td><span class="badge amber">PUT</span></td><td>/users/{id}/consents</td><td>Auth · Owner</td></tr>
+                <tr><td><span class="badge green">POST</span></td><td>/users/{id}/friends</td><td>Auth · Graph</td></tr>
+                <tr><td><span class="badge green">POST</span></td><td>/share</td><td>Auth · E2EE</td></tr>
+                <tr><td><span class="badge blue">GET</span></td><td>/users/vector-search</td><td>Auth · VecDB</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">DATA STORES  /  STATUS</span>
+            <span class="badge green">healthy</span>
+          </div>
+          <div class="card-body">
+            <div class="field-row">
+              <span class="field-key">Vector DB</span>
+              <div style="display:flex;align-items:center;gap:6px"><span class="badge teal">Milvus</span><span class="badge green">online</span></div>
+            </div>
+            <div class="field-row">
+              <span class="field-key">Graph DB</span>
+              <div style="display:flex;align-items:center;gap:6px"><span class="badge purple">Neo4j</span><span class="badge green">online</span></div>
+            </div>
+            <div class="field-row">
+              <span class="field-key">Auth Service</span>
+              <div style="display:flex;align-items:center;gap:6px"><span class="badge blue">Keycloak</span><span class="badge green">online</span></div>
+            </div>
+            <div class="field-row">
+              <span class="field-key">Policy Engine</span>
+              <div style="display:flex;align-items:center;gap:6px"><span class="badge amber">OPA</span><span class="badge green">online</span></div>
+            </div>
+            <div class="field-row">
+              <span class="field-key">Key Vault</span>
+              <div style="display:flex;align-items:center;gap:6px"><span class="badge red">Vault</span><span class="badge amber">sealed</span></div>
+            </div>
+            <div class="field-row">
+              <span class="field-key">Msg Relay (MLS)</span>
+              <div style="display:flex;align-items:center;gap:6px"><span class="badge teal">E2EE</span><span class="badge green">online</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">MIDDLEWARE CHAIN  /  REQUEST LIFECYCLE</span>
+        </div>
+        <div class="card-body" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <span class="node-chip" style="color:var(--text3);border-color:var(--border2)">Incoming Request</span>
+          <i class="ti ti-arrow-right" style="color:var(--text3);font-size:12px" aria-hidden="true"></i>
+          <span class="node-chip" style="color:var(--accent);border-color:var(--accent);background:var(--accent-dim)">Logger</span>
+          <i class="ti ti-arrow-right" style="color:var(--text3);font-size:12px" aria-hidden="true"></i>
+          <span class="node-chip" style="color:var(--teal);border-color:var(--teal);background:var(--teal-dim)">JWT Validate</span>
+          <i class="ti ti-arrow-right" style="color:var(--text3);font-size:12px" aria-hidden="true"></i>
+          <span class="node-chip" style="color:var(--amber);border-color:var(--amber);background:var(--amber-dim)">Consent Check (OPA)</span>
+          <i class="ti ti-arrow-right" style="color:var(--text3);font-size:12px" aria-hidden="true"></i>
+          <span class="node-chip" style="color:var(--purple);border-color:var(--purple);background:var(--purple-dim)">ABAC Policy</span>
+          <i class="ti ti-arrow-right" style="color:var(--text3);font-size:12px" aria-hidden="true"></i>
+          <span class="node-chip" style="color:var(--green);border-color:var(--green);background:var(--green-dim)">Handler</span>
+          <i class="ti ti-arrow-right" style="color:var(--text3);font-size:12px" aria-hidden="true"></i>
+          <span class="node-chip" style="color:var(--text3);border-color:var(--border2)">Audit Log → 200/4xx</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- USERS -->
+    <div class="view" id="view-users">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Users & Embeddings</div>
+          <div class="page-sub">vector db: milvus · schema: 512-d float32 · field-level AES-256 GCM</div>
+        </div>
+        <button class="btn btn-primary"><i class="ti ti-plus" aria-hidden="true"></i> Ingest Profile</button>
+      </div>
+      <div class="two-col" style="margin-bottom:12px">
+        <div class="card">
+          <div class="card-header"><span class="card-title">USER RECORD  /  alice123</span><span class="badge green">active</span></div>
+          <div class="card-body">
+            <div class="field-row"><span class="field-key">user_id</span><span class="field-val" style="font-family:var(--mono)">alice123</span></div>
+            <div class="field-row"><span class="field-key">profession</span><span class="field-val">Engineering</span></div>
+            <div class="field-row"><span class="field-key">location</span><span class="field-val">Toronto, CA</span></div>
+            <div class="field-row"><span class="field-key">age</span><span class="field-val">30</span></div>
+            <div class="field-row"><span class="field-key">health fields</span><span class="field-val"><span class="badge amber">AES-256 encrypted</span></span></div>
+            <div class="field-row"><span class="field-key">portfolio</span><span class="field-val"><span class="badge amber">AES-256 encrypted</span></span></div>
+            <div class="field-row"><span class="field-key">embedding dim</span><span class="field-val" style="font-family:var(--mono)">512-d  ·  Milvus id 0x3f2a</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">VECTOR SEARCH  /  k-NN RESULTS</span><span class="badge teal">k=5</span></div>
+          <div class="card-body">
+            <div style="font-size:10px;font-family:var(--mono);color:var(--text3);margin-bottom:10px">Query: alice123 · metadata filter: profession=Engineering</div>
+            <div class="vector-bar"><div class="vector-bar-label">user-8821</div><div class="vector-bar-track"><div class="vector-bar-fill" style="width:94%;background:var(--teal)"></div></div><div class="vector-score">0.94</div></div>
+            <div class="vector-bar"><div class="vector-bar-label">user-4490</div><div class="vector-bar-track"><div class="vector-bar-fill" style="width:87%;background:var(--accent)"></div></div><div class="vector-score">0.87</div></div>
+            <div class="vector-bar"><div class="vector-bar-label">user-1103</div><div class="vector-bar-track"><div class="vector-bar-fill" style="width:80%"></div></div><div class="vector-score">0.80</div></div>
+            <div class="vector-bar"><div class="vector-bar-label">user-6654</div><div class="vector-bar-track"><div class="vector-bar-fill" style="width:73%;background:var(--purple)"></div></div><div class="vector-score">0.73</div></div>
+            <div class="vector-bar"><div class="vector-bar-label">user-2277</div><div class="vector-bar-track"><div class="vector-bar-fill" style="width:61%;background:var(--amber)"></div></div><div class="vector-score">0.61</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">EMBEDDING INGESTION PIPELINE</span><span class="badge blue">Go pattern</span></div>
+        <div class="card-body">
+          <div class="code-block"><span class="cm">// 1. Receive + validate profile</span><br>
+<span class="kw">func</span> <span class="fn">CreateUserHandler</span>(w http.ResponseWriter, r *http.Request) {<br>
+&nbsp;&nbsp;profile := <span class="fn">parseProfile</span>(r.Body)<br>
+&nbsp;&nbsp;<span class="cm">// 2. Fetch key from Vault, encrypt sensitive fields</span><br>
+&nbsp;&nbsp;key := <span class="fn">vault.GetKey</span>(<span class="str">"user-field-key"</span>)<br>
+&nbsp;&nbsp;profile.Health = <span class="fn">encryptField</span>(profile.Health, key)<br>
+&nbsp;&nbsp;<span class="cm">// 3. Generate embedding (async or external ML API)</span><br>
+&nbsp;&nbsp;vec := <span class="fn">embedModel.Encode</span>(profile.PublicFields())<br>
+&nbsp;&nbsp;<span class="cm">// 4. Upsert into Milvus + create Neo4j node</span><br>
+&nbsp;&nbsp;<span class="fn">milvus.Upsert</span>(profile.ID, vec, profile.Metadata)<br>
+&nbsp;&nbsp;<span class="fn">neo4j.CreateNode</span>(<span class="str">"User"</span>, profile.ID)<br>
+}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GRAPH -->
+    <div class="view" id="view-graph">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Connection Graph</div>
+          <div class="page-sub">neo4j · cypher queries · FRIEND · FAMILY · COLLEAGUE · MEMBER_OF</div>
+        </div>
+        <button class="btn btn-ghost"><i class="ti ti-plus" aria-hidden="true"></i> Add Edge</button>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header"><span class="card-title">NODE  /  alice123</span><span class="badge purple">:User</span></div>
+          <div class="card-body">
+            <div class="field-row"><span class="field-key">user_id</span><span class="field-val" style="font-family:var(--mono)">alice123</span></div>
+            <div class="field-row"><span class="field-key">roles</span><span class="field-val"><span class="badge blue">employee</span> <span class="badge teal">premium</span></span></div>
+            <div class="field-row"><span class="field-key">degree (edges)</span><span class="field-val">6</span></div>
+            <div style="margin-top:12px;font-size:10px;font-family:var(--mono);color:var(--text3);margin-bottom:6px">RELATIONSHIPS</div>
+            <div style="display:flex;flex-wrap:wrap">
+              <span class="node-chip" style="color:var(--green);border-color:var(--green);background:var(--green-dim)"><i class="ti ti-heart" aria-hidden="true"></i> FAMILY → bob99</span>
+              <span class="node-chip" style="color:var(--accent);border-color:var(--accent);background:var(--accent-dim)"><i class="ti ti-users" aria-hidden="true"></i> FRIEND → carol44</span>
+              <span class="node-chip" style="color:var(--teal);border-color:var(--teal);background:var(--teal-dim)"><i class="ti ti-briefcase" aria-hidden="true"></i> COLLEAGUE → dave77</span>
+              <span class="node-chip" style="color:var(--purple);border-color:var(--purple);background:var(--purple-dim)"><i class="ti ti-building" aria-hidden="true"></i> MEMBER_OF → r_eng</span>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">CYPHER QUERIES  /  EXAMPLES</span></div>
+          <div class="card-body">
+            <div style="font-size:10px;font-family:var(--mono);color:var(--text3);margin-bottom:6px">friends of friends in Finance:</div>
+            <div class="code-block" style="font-size:10px;margin-bottom:10px"><span class="kw">MATCH</span> (a:User {user_id:<span class="str">"alice123"</span>})<br>-[:FRIEND_OF*1..2]-(b:User)<br><span class="kw">WHERE</span> b.profession = <span class="str">"Finance"</span><br><span class="kw">RETURN</span> b.user_id, b.name</div>
+            <div style="font-size:10px;font-family:var(--mono);color:var(--text3);margin-bottom:6px">add FRIEND edge:</div>
+            <div class="code-block" style="font-size:10px"><span class="kw">MATCH</span> (a:User {user_id:<span class="str">"alice123"</span>}),<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(b:User {user_id:<span class="str">"carol44"</span>})<br><span class="kw">MERGE</span> (a)-[:FRIEND_OF]->(b)<br><span class="kw">MERGE</span> (b)-[:FRIEND_OF]->(a)</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">EDGE TABLE  /  alice123 connections</span></div>
+        <div class="card-body" style="padding:0">
+          <table>
+            <thead><tr><th>from</th><th>relation</th><th>to</th><th>since</th><th>trust</th></tr></thead>
+            <tbody>
+              <tr><td style="font-family:var(--mono)">alice123</td><td><span class="badge green">FAMILY</span></td><td style="font-family:var(--mono)">bob99</td><td>2023-01-01</td><td>high</td></tr>
+              <tr><td style="font-family:var(--mono)">alice123</td><td><span class="badge blue">FRIEND_OF</span></td><td style="font-family:var(--mono)">carol44</td><td>2024-03-15</td><td>medium</td></tr>
+              <tr><td style="font-family:var(--mono)">alice123</td><td><span class="badge teal">COLLEAGUE</span></td><td style="font-family:var(--mono)">dave77</td><td>2025-01-10</td><td>medium</td></tr>
+              <tr><td style="font-family:var(--mono)">alice123</td><td><span class="badge purple">MEMBER_OF</span></td><td style="font-family:var(--mono)">r_eng</td><td>2023-09-01</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONSENT -->
+    <div class="view" id="view-consent">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Consent & Access Control</div>
+          <div class="page-sub">RBAC + ABAC · OPA Rego policies · dynamic revocation</div>
+        </div>
+        <button class="btn btn-ghost"><i class="ti ti-edit" aria-hidden="true"></i> Edit Policy</button>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header"><span class="card-title">CONSENT MATRIX  /  alice123</span><span class="badge amber">owner-defined</span></div>
+          <div class="card-body">
+            <div class="consent-row">
+              <div class="consent-icon" style="background:var(--green-dim);color:var(--green)"><i class="ti ti-heart" aria-hidden="true"></i></div>
+              <div class="consent-label">family<div class="consent-sub">view_health · view_profile</div></div>
+              <button class="toggle on" aria-label="family consent on"></button>
+            </div>
+            <div class="consent-row">
+              <div class="consent-icon" style="background:var(--accent-dim);color:var(--accent)"><i class="ti ti-briefcase" aria-hidden="true"></i></div>
+              <div class="consent-label">employer<div class="consent-sub">view_profile only · health blocked</div></div>
+              <button class="toggle on" aria-label="employer consent on"></button>
+            </div>
+            <div class="consent-row">
+              <div class="consent-icon" style="background:var(--teal-dim);color:var(--teal)"><i class="ti ti-users" aria-hidden="true"></i></div>
+              <div class="consent-label">friend<div class="consent-sub">view_profile only</div></div>
+              <button class="toggle on" aria-label="friend consent on"></button>
+            </div>
+            <div class="consent-row">
+              <div class="consent-icon" style="background:var(--red-dim);color:var(--red)"><i class="ti ti-stethoscope" aria-hidden="true"></i></div>
+              <div class="consent-label">doctor (user-456)<div class="consent-sub">view_health · view_profile</div></div>
+              <button class="toggle off" aria-label="doctor consent off"></button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">OPA REGO POLICY  /  consent.rego</span><span class="badge amber">Rego</span></div>
+          <div class="card-body">
+            <div class="code-block" style="font-size:10px;line-height:1.7"><span class="kw">package</span> policy<br><br>
+<span class="fn">allow</span> {<br>
+&nbsp;&nbsp;input.action == <span class="str">"read"</span><br>
+&nbsp;&nbsp;data.users[input.owner]<br>
+&nbsp;&nbsp;&nbsp;&nbsp;.consents[input.role]<br>
+&nbsp;&nbsp;&nbsp;&nbsp;[input.field] == <span class="kw">true</span><br>
+}<br><br>
+<span class="cm">// Chi middleware calls OPA with:</span><br>
+<span class="cm">// {"owner":"alice123",</span><br>
+<span class="cm">//  "role":"friend",</span><br>
+<span class="cm">//  "field":"health"}</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">ACCESS DECISION LOG  /  recent checks</span></div>
+        <div class="card-body" style="padding:0">
+          <table>
+            <thead><tr><th>time</th><th>requester</th><th>resource</th><th>field</th><th>decision</th></tr></thead>
+            <tbody>
+              <tr><td style="font-family:var(--mono);font-size:10px">14:02:31</td><td style="font-family:var(--mono)">bob99</td><td style="font-family:var(--mono)">alice123</td><td>health</td><td><span class="badge green">ALLOW</span></td></tr>
+              <tr><td style="font-family:var(--mono);font-size:10px">14:01:18</td><td style="font-family:var(--mono)">dave77</td><td style="font-family:var(--mono)">alice123</td><td>health</td><td><span class="badge red">DENY</span></td></tr>
+              <tr><td style="font-family:var(--mono);font-size:10px">13:58:44</td><td style="font-family:var(--mono)">carol44</td><td style="font-family:var(--mono)">alice123</td><td>profile</td><td><span class="badge green">ALLOW</span></td></tr>
+              <tr><td style="font-family:var(--mono);font-size:10px">13:55:02</td><td style="font-family:var(--mono)">user-999</td><td style="font-family:var(--mono)">alice123</td><td>portfolio</td><td><span class="badge red">DENY</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- AUDIT -->
+    <div class="view" id="view-audit">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Audit Log</div>
+          <div class="page-sub">immutable append-only · GDPR Art.32 · HIPAA Security Rule · PIPEDA</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-ghost"><i class="ti ti-download" aria-hidden="true"></i> Export</button>
+          <span class="pill green" style="align-self:center"><i class="ti ti-activity" aria-hidden="true"></i> Live</span>
+        </div>
+      </div>
+      <div class="metrics-row" style="grid-template-columns:repeat(3,1fr)">
+        <div class="metric-card"><div class="metric-label">EVENTS TODAY</div><div class="metric-val accent">3,841</div></div>
+        <div class="metric-card"><div class="metric-label">DENIED ACCESS</div><div class="metric-val" style="color:var(--red)">12</div></div>
+        <div class="metric-card"><div class="metric-label">CONSENT CHANGES</div><div class="metric-val amber">7</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">EVENT STREAM  /  real-time</span><span class="badge teal">Kafka → append-only</span></div>
+        <div class="card-body">
+          <div class="log-row"><div class="log-time">14:03:12</div><div class="log-action"><span class="badge green" style="margin-right:6px">READ</span>GET /users/alice123?fields=health,profile → 200</div><div class="log-user">bob99</div></div>
+          <div class="log-row"><div class="log-time">14:02:58</div><div class="log-action"><span class="badge amber" style="margin-right:6px">CONSENT</span>PUT /users/alice123/consents — revoked doctor field:health</div><div class="log-user">alice123</div></div>
+          <div class="log-row"><div class="log-time">14:01:44</div><div class="log-action"><span class="badge red" style="margin-right:6px">DENY</span>GET /users/alice123?fields=health → 403 Forbidden</div><div class="log-user">dave77</div></div>
+          <div class="log-row"><div class="log-time">14:00:31</div><div class="log-action"><span class="badge green" style="margin-right:6px">WRITE</span>POST /users/vector-search → k=5 results returned</div><div class="log-user">carol44</div></div>
+          <div class="log-row"><div class="log-time">13:59:10</div><div class="log-action"><span class="badge blue" style="margin-right:6px">AUTH</span>OIDC token issued via Keycloak → scopes: read:profile</div><div class="log-user">user-8821</div></div>
+          <div class="log-row"><div class="log-time">13:58:44</div><div class="log-action"><span class="badge green" style="margin-right:6px">READ</span>GET /users/alice123?fields=profile → 200 OK</div><div class="log-user">carol44</div></div>
+          <div class="log-row"><div class="log-time">13:57:02</div><div class="log-action"><span class="badge amber" style="margin-right:6px">GRAPH</span>POST /users/alice123/friends → FRIEND_OF → carol44 created</div><div class="log-user">alice123</div></div>
+          <div class="log-row"><div class="log-time">13:55:30</div><div class="log-action"><span class="badge green" style="margin-right:6px">WRITE</span>POST /users → alice123 ingested, embedding 512-d stored</div><div class="log-user">system</div></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+document.querySelectorAll('.nav-item[data-view]').forEach(item=>{
+  item.addEventListener('click',()=>{
+    const v=item.dataset.view;
+    const c=item.dataset.crumb;
+    document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+    item.classList.add('active');
+    document.querySelectorAll('.view').forEach(view=>view.classList.remove('active'));
+    document.getElementById('view-'+v).classList.add('active');
+    document.getElementById('crumb-root').textContent=v;
+    document.getElementById('crumb-leaf').textContent=c;
+  });
+});
+document.querySelectorAll('.toggle').forEach(t=>{
+  t.addEventListener('click',()=>{
+    t.classList.toggle('on');
+    t.classList.toggle('off');
+  });
+});
+</script>
